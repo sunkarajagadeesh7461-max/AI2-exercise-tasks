@@ -34,9 +34,12 @@ print("device:", x.device)
 # Step 2: Move the tensor using .to('cuda').
 # Step 3: Print the .device attribute to confirm.
 
+print("before:", x.device)
 if torch.cuda.is_available():
     x_gpu = x.to("cuda")
     print("after:", x_gpu.device)
+else:
+    print("CUDA is not available, no GPU transfer.")
 
 # ===========================================================================
 # Task 3: Indexing and Slicing
@@ -52,6 +55,7 @@ if torch.cuda.is_available():
 
 y = torch.randn(8,3,32,32)
 img5 = y[4]
+
 print("image:", img5.shape)
 
 green = img5[1]
@@ -101,9 +105,10 @@ print("squeeze:", seq.shape)
 # Use .view() or .reshape(). The batch dimension (4) stays, everything
 # else gets flattened into one dimension. You can pass -1 to let
 # PyTorch infer the flattened size automatically.
+
 b = torch.randn(4,16,8,8)
 fla = b.reshape(4,-1)
-print("flattened:", fla)
+print("flattened:", fla.shape)
 
 
 
