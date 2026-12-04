@@ -13,46 +13,32 @@ import torch.nn as nn
 # Task 1: Define TinyNet
 # ===========================================================================
 # Define a network called TinyNet by subclassing nn.Module.
-#
+
 class TinyNet(nn.Module):
     def __init__(self, num_classes=5):
-        super().__init__()
-# Step 1: Define self.features as nn.Sequential with two conv blocks:
-#
-#         Block 1: Conv2d(3→8, kernel_size=3, padding=1) → ReLU → MaxPool2d(2)
-#         Block 2: Conv2d(8→16, kernel_size=3, padding=1) → ReLU → MaxPool2d(2)
-#
-#         Each MaxPool2d(2) halves the spatial dimensions.
-#         Input 32×32 → after block 1: 16×16 → after block 2: 8×8.
+        super().__init__()                                   # set up the factory building
+
+        # 🕵️ the inspectors: 2 blocks of Conv → ReLU → Pool
         self.features = nn.Sequential(
-            nn.Conv2d(3, 8, kernel_size=3, padding=1),
+            nn.Conv2d(3, 8, kernel_size=3, padding=1),       # 3 in (RGB) → 8 feature maps
+            nn.ReLU(),                                       # negatives → 0
+            nn.MaxPool2d(2),                                 # 32×32 → 16×16
+            nn.Conv2d(8, 16, kernel_size=3, padding=1),      # 8 in → 16 feature maps
             nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.Conv2d(8, 16, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2)
+            nn.MaxPool2d(2),                                 # 16×16 → 8×8
         )
-# Step 2: Define self.classifier as nn.Sequential with one Linear layer.
-#         Input size = 16 channels × 8 × 8 = 1024.
-#         Output size = num_classes.
+
+        # ⚖️ the judge: 1024 clues → one logit per class
         self.classifier = nn.Sequential(
-            nn.Linear(16 * 8 * 8, num_classes)
+            nn.Linear(16 * 8 * 8, num_classes),
         )
-#
-# Implementing the forward method:
-    def forward(self, x):
-        x = self.features(x)
-        x = x.view(x.size(0), -1)
-        x = self.classifier(x) 
-        return x 
 
-#         Pass x through self.features.
-#         Flatten: x = x.view(x.size(0), -1)
-#           x.size(0) keeps the batch dimension, -1 flattens the rest.
-#         Pass through self.classifier.
-#         Return the output.
-
-
+    def forward(self, x):                                    # the route of one batch
+        x = self.features(x)                                 # [B, 3, 32, 32] → [B, 16, 8, 8]
+        x = x.view(x.size(0), -1)                            # flatten → [B, 1024]
+        x = self.classifier(x)                               # → [B, 5] logits
+        return x
+        
 
 # ===========================================================================
 # Task 2: Forward Pass with Dummy Input
