@@ -33,10 +33,10 @@ SAMPLE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "exe
 # Store the result in a variable called 'transform'.
 
 transform = transforms.Compose([
-    transforms.Resize((32, 32)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                         std=[0.229, 0.224, 0.225]),
+    transforms.Resize((32, 32)),                  
+    transforms.ToTensor(),                 #tiny net except in a tensor
+    transforms.Normalize(mean=[0.485, 0.456, 0.406],   # stable training 
+                         std=[0.229, 0.224, 0.225]), 
 ])
 
 
@@ -44,20 +44,25 @@ transform = transforms.Compose([
 # Task 2: Build a Custom Dataset
 # ===========================================================================
 # Define a class SimpleImageDataset that subclasses torch.utils.data.Dataset.
+
 class SimpleImageDataset(Dataset):
     def __init__(self, root_dir, transform=None):
         self.root_dir = root_dir
         self.transform = transform
+
         # Listing all subdirectories inside root_dir (ignore files).
         # Sorting them alphabetically — this defines the class order.
         # Storing as self.classes (list of strings)
+
         self.classes = sorted([
             d for d in os.listdir(root_dir)
             if os.path.isdir(os.path.join(root_dir, d))
         ])
+
         #   Step 1: Create a mapping from class name to integer index.
         #           e.g. {"class_a": 0, "class_b": 1} (Hint: Use .enumerate() to get the index)
         #           Store as self.class_to_idx.
+
         self.class_to_idx = {}
         for i, cls in enumerate(self.classes):
             self.class_to_idx[cls] = i
@@ -67,6 +72,7 @@ class SimpleImageDataset(Dataset):
         #           Loop over each class folder, then over each file inside it.
         #           Store the full path and the integer label.
         #           Store as self.samples.
+
         self.samples = []                                # empty inventory sheet
         for cls in self.classes:                         # drawer by drawer: apple, basil, cabbage
             label = self.class_to_idx[cls]               # look up the sticker (apple → 0)
@@ -93,6 +99,9 @@ class SimpleImageDataset(Dataset):
         return image, label                           # hand back (photo, sticker) 
 
 if __name__ == "__main__":
+    dataset = SimpleImageDataset(SAMPLE_DIR, transform=transform)   
+    dataloader = DataLoader(dataset, batch_size=2, shuffle=True, num_workers=0)
+
     # ===========================================================================
     # Task 3: Create a DataLoader
     # ===========================================================================
@@ -109,7 +118,9 @@ if __name__ == "__main__":
     print(f"  Classes: {dataset.classes}")
     #
     # Step 3: Create a DataLoader with batch_size=2, shuffle=True, num_workers=0.
+
     images, labels = next(iter(dataloader))
+
     # Step 4: Fetch one batch using next(iter(dataloader)).
     #         Print the image tensor shape and the labels.
 
@@ -132,7 +143,8 @@ if __name__ == "__main__":
     # Step 3: The pixel values are no longer in [0, 1]. Why?
     #         Write your answer as a comment.
     #         Hint: think about what Normalize() does.
-    
+    # Normalize subtracts the mean and divides by the std, 
+    # so values are now centred around 0:
     
     # ===========================================================================
     # Verification
